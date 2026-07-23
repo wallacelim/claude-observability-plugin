@@ -22,6 +22,34 @@ def test_build_turns_merges_split_assistant_rows(
     }
 
 
+def test_usage_details_preserve_cache_creation_tiers(hook_module):
+    row = {
+        "message": {
+            "usage": {
+                "cache_creation_input_tokens": 20,
+                "cache_creation": {
+                    "ephemeral_5m_input_tokens": 5,
+                    "ephemeral_1h_input_tokens": 10,
+                },
+            }
+        }
+    }
+
+    assert hook_module.get_usage_details_from_row(row) == {
+        "input_cache_creation_5m": 5,
+        "input_cache_creation_1h": 10,
+        "cache_creation_input_tokens": 5,
+    }
+
+
+def test_usage_details_fall_back_to_aggregate_cache_creation(hook_module):
+    row = {"message": {"usage": {"cache_creation_input_tokens": 20}}}
+
+    assert hook_module.get_usage_details_from_row(row) == {
+        "cache_creation_input_tokens": 20,
+    }
+
+
 def test_build_turns_associates_tool_results_with_tool_use(
     hook_module,
     fixture_transcript_path,

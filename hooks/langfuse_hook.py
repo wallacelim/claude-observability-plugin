@@ -447,11 +447,26 @@ def get_usage_details_from_row(row: Dict[str, Any]) -> Optional[Dict[str, int]]:
         ("input_tokens", "input"),
         ("output_tokens", "output"),
         ("cache_read_input_tokens", "cache_read_input_tokens"),
-        ("cache_creation_input_tokens", "cache_creation_input_tokens"),
     ):
         v = u.get(src)
         if isinstance(v, int) and v > 0:
             details[dst] = v
+
+    cache_creation_total = u.get("cache_creation_input_tokens")
+    cache_creation = u.get("cache_creation")
+    detailed_cache_creation_total = 0
+    if isinstance(cache_creation, dict):
+        for src, dst in (
+            ("ephemeral_5m_input_tokens", "input_cache_creation_5m"),
+            ("ephemeral_1h_input_tokens", "input_cache_creation_1h"),
+        ):
+            v = cache_creation.get(src)
+            if isinstance(v, int) and v > 0:
+                details[dst] = v
+                detailed_cache_creation_total += v
+
+    if isinstance(cache_creation_total, int) and cache_creation_total > detailed_cache_creation_total:
+        details["cache_creation_input_tokens"] = cache_creation_total - detailed_cache_creation_total
     return details or None
 
 def parse_timestamp(value: Any) -> Optional[datetime]:
